@@ -1,0 +1,55 @@
+---
+import { getCollection, render } from 'astro:content';
+
+const problems = (await getCollection('problems')).sort((a, b) => b.data.date.localeCompare(a.data.date));
+for (const field of ['date', 'problem'] as const) {
+  if (new Set(problems.map(({ data }) => data[field])).size !== problems.length) {
+    throw new Error(`Duplicate problem ${field}`);
+  }
+}
+const entries = await Promise.all(problems.map(async (entry) => ({
+  ...entry.data,
+  ...(await render(entry)),
+})));
+---
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>洛谷每日一题</title>
+  </head>
+  <body>
+    <main>
+      <h1>洛谷每日一题</h1>
+      {entries.length === 0 && <p>首题发布后将在这里显示。</p>}
+      {entries.length > 1 && (
+        <nav aria-label="往期归档">
+          <h2>往期归档</h2>
+          <ul>{entries.slice(1).map(({ date, title }) => <li><a href={`#${date}`}>{date} · {title}</a></li>)}</ul>
+        </nav>
+      )}
+      {entries.map(({ date, problem, title, difficulty, tags, Content }) => (
+        <article id={date}>
+          <time datetime={date}>{date}</time>
+          <h2><a href={`https://www.luogu.com.cn/problem/${problem}`}>{problem} · {title}</a></h2>
+          <p>{difficulty}</p>
+          <Content />
+          <details>
+            <summary>算法标签</summary>
+            <ul>{tags.map((tag) => <li>{tag}</li>)}</ul>
+          </details>
+        </article>
+      ))}
+    </main>
+  </body>
+</html>
+<style>
+  :global(body) { margin: 0; background: #f6f7f4; color: #222a26; font: 1rem/1.7 system-ui, sans-serif; }
+  main { max-width: 44rem; margin: auto; padding: 3rem 1.25rem; }
+  h1 { font-size: clamp(2rem, 7vw, 3.25rem); line-height: 1.15; }
+  h2 { line-height: 1.35; }
+  article, nav { border-top: 1px solid #bac7be; padding: 1.5rem 0; }
+  a { color: #155b42; text-underline-offset: .18em; }
+  time { color: #4e6157; }
+  summary { cursor: pointer; }
+</style>
