@@ -3,7 +3,7 @@ import { glob } from 'astro/loaders';
 
 export const collections = {
   problems: defineCollection({
-    loader: glob({ pattern: '*.md', base: './src/content/problems' }),
+    loader: glob({ pattern: 'content/problems/*.md', base: './src' }),
     schema: z.object({
       date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
       problem: z.string().regex(/^[A-Z]+\d+$/),
@@ -13,4 +13,3 @@ export const collections = {
     }),
   }),
 };
-
